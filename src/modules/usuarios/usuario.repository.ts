@@ -13,8 +13,6 @@ export interface UsuarioDetalleRow {
     tipo: 'cliente' | 'empleado';
     cliente_id: string | null;
     empleado_id: string | null;
-    // true si ya definio su contraseña. no sale en la respuesta, solo sirve para decidir
-    tiene_password: boolean;
 }
 
 // un usuario es cliente si tiene fila en clientes y empleado si la tiene en empleados.
@@ -23,8 +21,7 @@ const COLUMNAS_USUARIO =
     'u.id, u.email, u.nombre_completo, u.telefono, u.activo, u.last_login,' +
     ' u.fecha_creacion, u.fecha_actualizacion,' +
     " CASE WHEN c.id IS NOT NULL THEN 'cliente' ELSE 'empleado' END AS tipo," +
-    ' c.id AS cliente_id, e.id AS empleado_id,' +
-    ' (u.password_hash IS NOT NULL) AS tiene_password';
+    ' c.id AS cliente_id, e.id AS empleado_id';
 const TABLAS_USUARIO =
     ' FROM usuarios u' +
     ' LEFT JOIN clientes c ON c.usuario_id = u.id' +

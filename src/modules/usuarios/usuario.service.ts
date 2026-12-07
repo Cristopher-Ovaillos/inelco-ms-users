@@ -33,12 +33,7 @@ export const editarUsuario = async (usuarioId: string, dto: EditarUsuarioDto) =>
 
 // activar o desactivar una cuenta
 export const cambiarActivo = async (usuarioId: string, activo: boolean) => {
-    const usuario = await obtenerUsuarioExistente(usuarioId);
-    // una cuenta que todavia no definio su contraseña no se puede activar ni desactivar:
-    // primero tiene que usar su invitacion
-    if (!usuario.tiene_password) {
-        throw new AppError('La cuenta todavía no se activó y no tiene contraseña', 409, true);
-    }
+    await obtenerUsuarioExistente(usuarioId);
     await repository.cambiarActivo(usuarioId, activo);
     return recargarUsuario(usuarioId);
 };

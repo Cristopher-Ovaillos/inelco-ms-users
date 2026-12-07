@@ -1,7 +1,6 @@
 import { type UsuarioDetalleRow } from './usuario.repository.ts';
 
 // las fechas salen de la base como Date y la API las devuelve como texto ISO.
-// tiene_password no se devuelve: es solo para que el service decida
 export const toUsuarioDto = (fila: UsuarioDetalleRow) => {
     let lastLogin: string | null = null;
     if (fila.last_login) {
