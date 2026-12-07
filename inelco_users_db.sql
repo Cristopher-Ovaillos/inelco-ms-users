@@ -20,10 +20,9 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
   CREATE TYPE no tiene IF NOT EXISTS, por eso se captura el error si el tipo ya existe
   y asi el script se puede volver a correr.
 */
-DO $$ BEGIN
-    CREATE TYPE tipo_estado_empleo AS ENUM ('activo', 'licencia', 'baja');
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;
+
+CREATE TYPE tipo_estado_empleo AS ENUM ('activo', 'licencia', 'baja');
+
 
 
 /*
