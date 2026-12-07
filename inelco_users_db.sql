@@ -38,7 +38,8 @@ END $$;
 CREATE TABLE IF NOT EXISTS usuarios (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     email VARCHAR(150) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NULL,
+    --password_hash VARCHAR(255) NULL, se implementa Auth0
+    external_identity_id VARCHAR(100) UNIQUE,
     nombre_completo VARCHAR(150) NOT NULL,
     telefono VARCHAR(50),
     activo BOOLEAN NOT NULL DEFAULT FALSE,
