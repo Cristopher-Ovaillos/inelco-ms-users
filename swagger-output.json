@@ -271,11 +271,11 @@
         "tags": [
           "Catálogos"
         ],
-        "summary": "Lista las especialidades de los técnicos",
+        "summary": "Lista los permisos que se pueden asignar a un empleado",
         "description": "",
         "responses": {
           "200": {
-            "description": "Lista de especialidades"
+            "description": "Lista de permisos"
           }
         }
       }
@@ -290,6 +290,113 @@
         "responses": {
           "200": {
             "description": "Lista de especialidades"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogos"
+        ],
+        "summary": "Crea una especialidad",
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Especialidad creada"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Ya existe una especialidad con ese nombre"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "example": "Redes"
+                  },
+                  "descripcion": {
+                    "type": "string",
+                    "example": "cableado y equipos de red"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/especialidades/{especialidad_id}": {
+      "put": {
+        "tags": [
+          "Catálogos"
+        ],
+        "summary": "Edita el nombre y la descripción de una especialidad",
+        "description": "",
+        "parameters": [
+          {
+            "name": "especialidad_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la especialidad"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Especialidad actualizada"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Especialidad no encontrada"
+          },
+          "409": {
+            "description": "Ya existe una especialidad con ese nombre"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "example": "Redes"
+                  },
+                  "descripcion": {
+                    "type": "string",
+                    "nullable": true,
+                    "example": "cableado y equipos de red"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estados-empleo/": {
+      "get": {
+        "tags": [
+          "Catálogos"
+        ],
+        "summary": "Lista los estados de empleo posibles de un empleado",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Lista de estados de empleo"
           }
         }
       }

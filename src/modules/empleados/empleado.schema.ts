@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ESTADOS_EMPLEO } from './empleado.enums.ts';
 // esquemas de validacion de los tres endpoints de empleados.
 // validan la forma del pedido (tipos, largos, formato). las reglas que dependen de la base
 // (que el empleado o el permiso existan) las valida el service.
@@ -17,7 +18,7 @@ export const crearEmpleadoSchema = z.object({
         }),
         empleado: z.object({
             // mismos valores que el enum tipo_estado_empleo de la base
-            estado: z.enum(['activo', 'licencia', 'baja'], 'El estado debe ser activo, licencia o baja'),
+            estado: z.enum(ESTADOS_EMPLEO, 'El estado debe ser activo, licencia o baja'),
             // z.iso.date() exige YYYY-MM-DD y rechaza fechas que no existen (2026-02-30)
             fecha_ingreso: z.iso.date('La fecha debe tener formato YYYY-MM-DD'),
         }),
