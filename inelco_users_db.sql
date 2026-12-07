@@ -133,7 +133,16 @@ CREATE TABLE IF NOT EXISTS tokens_invitacion (
 INSERT INTO permisos (codigo, descripcion) VALUES
     ('VER_CONSULTAS', 'ver las consultas asignadas y las del equipo'),
     ('RESPONDER_CHAT', 'responder en el chat con el cliente'),
-    ('APROBAR_SOLUCION', 'aprobar y publicar soluciones')
+    ('APROBAR_SOLUCION', 'aprobar y publicar soluciones'),
+    ('ATENDER_COMERCIAL', 'ver y tomar consultas comerciales, derivar a ventas'),
+    ('GESTIONAR_SOLUCIONES', 'crear y editar soluciones, cambiar su estado, marcar frecuentes'),
+    ('VER_TODAS_CONSULTAS', 'vista global de las consultas'),
+    ('REASIGNAR_CONSULTAS', 'asignar consultas a otro empleado y cambiar su prioridad'),
+    ('VER_METRICAS', 'ver reportes y calificaciones de cualquier empleado'),
+    ('GESTIONAR_CLIENTES', 'alta y edicion de clientes, reenviar invitaciones'),
+    ('GESTIONAR_EQUIPO', 'alta y edicion de empleados, permisos y especialidades'),
+    ('GESTIONAR_CATALOGOS', 'administrar topicos y especialidades'),
+    ('GESTIONAR_PRIORIDADES', 'administrar prioridades')
 ON CONFLICT (codigo) DO NOTHING;
 
 INSERT INTO especialidades (nombre, descripcion) VALUES

@@ -16,3 +16,26 @@ export const sendSuccess =<T>(
     };
     return res.status(statusCode).json(response);
 }
+
+// respuesta de las listas paginadas: { success, data, pagination }
+export const sendPaginated = <T>(
+    res: Response,
+    data: T[],
+    page: number,
+    limit: number,
+    total: number,
+): Response => {
+    // Math.ceil redondea para arriba: 5 filas con limit 2 son 3 paginas
+    const totalPages = Math.ceil(total / limit);
+    const response: ApiSuccessResponse<T[]> = {
+        success: true,
+        data: data,
+        pagination: {
+            page: page,
+            limit: limit,
+            total: total,
+            totalPages: totalPages,
+        },
+    };
+    return res.status(200).json(response);
+};
