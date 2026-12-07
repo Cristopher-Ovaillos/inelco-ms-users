@@ -25,6 +25,194 @@
         }
       }
     },
+    "/usuarios/": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Lista los usuarios con paginación y filtros. Cada permiso muestra solo los de su tipo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Página, empieza en 0",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Cantidad por página, máximo 100",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "activo",
+            "in": "query",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "enum": [
+              "cliente",
+              "empleado"
+            ],
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Nombre o email",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de usuarios"
+          }
+        }
+      }
+    },
+    "/usuarios/{usuario_id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Devuelve un usuario. Cada uno ve el suyo; GESTIONAR_CLIENTES o GESTIONAR_EQUIPO ven los de su tipo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "usuario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del usuario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario"
+          },
+          "404": {
+            "description": "No existe o quien pide no puede verlo"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Edita el nombre y el teléfono de un usuario. Cada uno edita el suyo; GESTIONAR_CLIENTES o GESTIONAR_EQUIPO los de su tipo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "usuario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del usuario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario actualizado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "No existe o quien pide no puede verlo"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre_completo": {
+                    "type": "string",
+                    "example": "Laura Gómez"
+                  },
+                  "telefono": {
+                    "type": "string",
+                    "nullable": true,
+                    "example": "+54 9 11 5555-1234"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Activa o desactiva una cuenta. Lo hace quien administra ese tipo de usuario",
+        "description": "",
+        "parameters": [
+          {
+            "name": "usuario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del usuario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cuenta actualizada"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "No existe o quien pide no puede verlo"
+          },
+          "409": {
+            "description": "La cuenta nunca definió su contraseña"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "activo": {
+                    "type": "boolean",
+                    "example": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/clientes/": {
       "post": {
         "tags": [
