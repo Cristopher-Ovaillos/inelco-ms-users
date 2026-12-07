@@ -297,6 +297,72 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "Empleados"
+        ],
+        "summary": "Lista los empleados con sus permisos y especialidades, con paginación y filtros",
+        "description": "",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Página, empieza en 0",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Cantidad por página, máximo 100",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Nombre o email",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "enum": [
+              "activo",
+              "licencia",
+              "baja"
+            ],
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "especialidad_id",
+            "in": "query",
+            "description": "Solo los que tienen esa especialidad",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "permiso",
+            "in": "query",
+            "description": "Código del permiso, por ejemplo VER_CONSULTAS",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de empleados"
+          }
+        }
       }
     },
     "/empleados/{empleado_id}/permisos": {
@@ -399,6 +465,125 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/empleados/{empleado_id}": {
+      "get": {
+        "tags": [
+          "Empleados"
+        ],
+        "summary": "Devuelve un empleado. Cada uno ve el suyo; GESTIONAR_EQUIPO ve todos",
+        "description": "",
+        "parameters": [
+          {
+            "name": "empleado_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del empleado"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Empleado con sus permisos y especialidades"
+          },
+          "404": {
+            "description": "No existe o quien pide no puede verlo"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Empleados"
+        ],
+        "summary": "Cambia el estado de empleo y la fecha de ingreso de un empleado",
+        "description": "",
+        "parameters": [
+          {
+            "name": "empleado_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del empleado"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Empleado actualizado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Empleado no encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "activo",
+                      "licencia",
+                      "baja"
+                    ],
+                    "example": "licencia"
+                  },
+                  "fecha_ingreso": {
+                    "type": "string",
+                    "example": "2026-03-01"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empleados/{empleado_id}/especialidades/{especialidad_id}": {
+      "delete": {
+        "tags": [
+          "Empleados"
+        ],
+        "summary": "Quita una especialidad a un empleado",
+        "description": "",
+        "parameters": [
+          {
+            "name": "empleado_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del empleado"
+          },
+          {
+            "name": "especialidad_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la especialidad"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Especialidad quitada"
+          },
+          "404": {
+            "description": "El empleado no existe o no tiene esa especialidad"
           }
         }
       }

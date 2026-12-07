@@ -1,8 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { AppError } from '../../core/errors/AppError.ts';
-import { type CrearEmpleadoDto, type AsignarEspecialidadDto } from './empleado.schema.ts';
+import {
+    type CrearEmpleadoDto,
+    type AsignarEspecialidadDto,
+    type ListarEmpleadosQuery,
+    type EditarEmpleadoDto,
+} from './empleado.schema.ts';
 import * as repository from './empleado.repository.ts';
-import { toEmpleadoDto } from './empleado.mapper.ts';
+import { toEmpleadoDto, toEmpleadoDetalleDto } from './empleado.mapper.ts';
 
 const DIAS_VALIDEZ_INVITACION = 7;
 
@@ -77,4 +82,39 @@ export const asignarEspecialidad = async (empleadoId: string, dto: AsignarEspeci
     }
 
     return { empleado_id: empleadoId, especialidad };
+};
+
+// el permiso para listar se exige en la ruta
+export const listarEmpleados = async (q: ListarEmpleadosQuery) => {
+    const offset = q.page * q.limit;
+    const { filas, total } = await repository.listarEmpleados(q, offset);
+    const data = filas.map(toEmpleadoDetalleDto);
+    return { data: data, page: q.page, limit: q.limit, total: total };
+};
+
+export const obtenerEmpleado = async (empleadoId: string) => {
+    const empleado = await repository.buscarEmpleadoPorId(empleadoId);
+    if (!empleado) {
+        throw new AppError('Empleado no encontrado', 404, true);
+    }
+    return toEmpleadoDetalleDto(empleado);
+};
+
+export const editarEmpleado = async (empleadoId: string, dto: EditarEmpleadoDto) => {
+    const existia = await repository.actualizarEmpleado(empleadoId, dto);
+    if (!existia) {
+        throw new AppError('Empleado no encontrado', 404, true);
+    }
+    const empleado = await repository.buscarEmpleadoPorId(empleadoId);
+    if (!empleado) {
+        throw new AppError('Empleado no encontrado', 404, true);
+    }
+    return toEmpleadoDetalleDto(empleado);
+};
+
+export const quitarEspecialidad = async (empleadoId: string, especialidadId: number) => {
+    const seQuito = await repository.quitarEspecialidad(empleadoId, especialidadId);
+    if (!seQuito) {
+        throw new AppError('El empleado no existe o no tiene esa especialidad', 404, true);
+    }
 };

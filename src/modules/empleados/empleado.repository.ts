@@ -1,5 +1,5 @@
 import { db } from '../../config/database.ts';
-import { type CrearEmpleadoDto } from './empleado.schema.ts';
+import { type CrearEmpleadoDto, type ListarEmpleadosQuery, type EditarEmpleadoDto } from './empleado.schema.ts';
 
 // "row" = una fila tal como la devuelve la base, con los nombres de las columnas.
 // sirve para que TypeScript conozca la forma de cada resultado.
@@ -92,3 +92,109 @@ export const asignarEspecialidad = (empleadoId: string, especialidadId: number) 
         'INSERT INTO empleado_especialidades (empleado_id, especialidad_id) VALUES ($1, $2)',
         [empleadoId, especialidadId]
     );
+
+export interface EspecialidadDetalleRow {
+    id: number;
+    nombre: string;
+    descripcion: string | null;
+}
+
+// un empleado tal como lo devuelven los GET y el PUT: sus datos, los de su usuario,
+// sus permisos (codigos) y sus especialidades
+export interface EmpleadoDetalleRow {
+    id: string;
+    usuario_id: string;
+    email: string;
+    nombre_completo: string;
+    telefono: string | null;
+    activo: boolean;
+    estado_empleo: string;
+    fecha_ingreso: string;
+    permisos: string[];
+    especialidades: EspecialidadDetalleRow[];
+}
+
+// los permisos y las especialidades salen de dos subconsultas, una fila por empleado.
+// array_agg arma el arreglo de codigos y json_agg el de objetos. COALESCE devuelve un
+// arreglo vacio cuando el empleado no tiene ninguno, en vez de NULL
+const COLUMNAS_EMPLEADO =
+    'e.id, e.usuario_id, u.email, u.nombre_completo, u.telefono, u.activo, e.estado_empleo,' +
+    " to_char(e.fecha_ingreso, 'YYYY-MM-DD') AS fecha_ingreso," +
+    ' COALESCE((SELECT array_agg(p.codigo ORDER BY p.codigo)' +
+    '   FROM empleado_permisos ep JOIN permisos p ON p.id = ep.permiso_id' +
+    '   WHERE ep.empleado_id = e.id), ARRAY[]::varchar[]) AS permisos,' +
+    " COALESCE((SELECT json_agg(json_build_object('id', es.id, 'nombre', es.nombre, 'descripcion', es.descripcion)" +
+    '   ORDER BY es.nombre)' +
+    '   FROM empleado_especialidades ee JOIN especialidades es ON es.id = ee.especialidad_id' +
+    "   WHERE ee.empleado_id = e.id), '[]'::json) AS especialidades";
+const TABLAS_EMPLEADO = ' FROM empleados e JOIN usuarios u ON u.id = e.usuario_id';
+
+export const listarEmpleados = async (q: ListarEmpleadosQuery, offset: number) => {
+    let where = ' WHERE TRUE';
+    if (q.search) {
+        where +=
+            " AND (u.nombre_completo ILIKE '%' || $<search> || '%'" +
+            " OR u.email ILIKE '%' || $<search> || '%')";
+    }
+    if (q.estado) {
+        where += ' AND e.estado_empleo = $<estado>::tipo_estado_empleo';
+    }
+    if (q.especialidad_id) {
+        where +=
+            ' AND EXISTS (SELECT 1 FROM empleado_especialidades ee' +
+            ' WHERE ee.empleado_id = e.id AND ee.especialidad_id = $<especialidad_id>)';
+    }
+    if (q.permiso) {
+        where +=
+            ' AND EXISTS (SELECT 1 FROM empleado_permisos ep JOIN permisos p ON p.id = ep.permiso_id' +
+            ' WHERE ep.empleado_id = e.id AND p.codigo = $<permiso>)';
+    }
+
+    const valores = {
+        search: q.search,
+        estado: q.estado,
+        especialidad_id: q.especialidad_id,
+        permiso: q.permiso,
+        limit: q.limit,
+        offset: offset,
+    };
+
+    const filas = await db.any<EmpleadoDetalleRow>(
+        'SELECT ' + COLUMNAS_EMPLEADO + TABLAS_EMPLEADO + where +
+        ' ORDER BY u.nombre_completo, e.id LIMIT $<limit> OFFSET $<offset>',
+        valores
+    );
+    // COUNT vuelve como texto (es bigint): se pasa a numero
+    const resultado = await db.one<{ total: string }>('SELECT COUNT(*) AS total' + TABLAS_EMPLEADO + where, valores);
+
+    return { filas, total: Number(resultado.total) };
+};
+
+export const buscarEmpleadoPorId = (id: string) => {
+    return db.oneOrNone<EmpleadoDetalleRow>(
+        'SELECT ' + COLUMNAS_EMPLEADO + TABLAS_EMPLEADO + ' WHERE e.id = $1',
+        [id]
+    );
+};
+
+// devuelve true si el empleado existia y se actualizo
+export const actualizarEmpleado = async (id: string, dto: EditarEmpleadoDto) => {
+    const actualizado = await db.oneOrNone<{ id: string }>(
+        `UPDATE empleados SET estado_empleo = $2, fecha_ingreso = $3
+         WHERE id = $1
+         RETURNING id`,
+        [id, dto.estado, dto.fecha_ingreso]
+    );
+    return actualizado !== null;
+};
+
+// devuelve true si el empleado tenia esa especialidad y se la quito
+export const quitarEspecialidad = async (empleadoId: string, especialidadId: number) => {
+    const borrada = await db.oneOrNone<{ empleado_id: string }>(
+        `DELETE FROM empleado_especialidades
+         WHERE empleado_id = $1 AND especialidad_id = $2
+         RETURNING empleado_id`,
+        [empleadoId, especialidadId]
+    );
+    return borrada !== null;
+};

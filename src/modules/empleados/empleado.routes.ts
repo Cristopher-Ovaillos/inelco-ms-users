@@ -5,8 +5,20 @@ import {
     crearEmpleadoSchema,
     asignarPermisosSchema,
     asignarEspecialidadSchema,
+    listarEmpleadosSchema,
+    obtenerEmpleadoSchema,
+    editarEmpleadoSchema,
+    quitarEspecialidadSchema,
 } from './empleado.schema.ts';
-import { crear, asignarPermisos, asignarEspecialidad } from './empleado.controller.ts';
+import {
+    crear,
+    asignarPermisos,
+    asignarEspecialidad,
+    listar,
+    obtener,
+    editar,
+    quitarEspecialidad,
+} from './empleado.controller.ts';
 
 const router = Router();
 
@@ -76,6 +88,58 @@ router.post('/:empleado_id/especialidades', validateRequest(asignarEspecialidadS
     // #swagger.responses[404] = { description: 'Empleado no encontrado' }
     // #swagger.responses[409] = { description: 'El empleado ya tiene esa especialidad' }
     return asignarEspecialidad(req, res);
+}));
+
+router.get('/', validateRequest(listarEmpleadosSchema), asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Empleados']
+    // #swagger.summary = 'Lista los empleados con sus permisos y especialidades, con paginación y filtros'
+    // #swagger.parameters['page'] = { in: 'query', type: 'integer', description: 'Página, empieza en 0' }
+    // #swagger.parameters['limit'] = { in: 'query', type: 'integer', description: 'Cantidad por página, máximo 100' }
+    // #swagger.parameters['search'] = { in: 'query', type: 'string', description: 'Nombre o email' }
+    // #swagger.parameters['estado'] = { in: 'query', type: 'string', enum: ['activo', 'licencia', 'baja'] }
+    // #swagger.parameters['especialidad_id'] = { in: 'query', type: 'integer', description: 'Solo los que tienen esa especialidad' }
+    // #swagger.parameters['permiso'] = { in: 'query', type: 'string', description: 'Código del permiso, por ejemplo VER_CONSULTAS' }
+    // #swagger.responses[200] = { description: 'Lista paginada de empleados' }
+    return listar(req, res);
+}));
+
+router.get('/:empleado_id', validateRequest(obtenerEmpleadoSchema), asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Empleados']
+    // #swagger.summary = 'Devuelve un empleado. Cada uno ve el suyo; GESTIONAR_EQUIPO ve todos'
+    // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }
+    // #swagger.responses[200] = { description: 'Empleado con sus permisos y especialidades' }
+    // #swagger.responses[404] = { description: 'No existe o quien pide no puede verlo' }
+    return obtener(req, res);
+}));
+
+router.put('/:empleado_id', validateRequest(editarEmpleadoSchema), asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Empleados']
+    // #swagger.summary = 'Cambia el estado de empleo y la fecha de ingreso de un empleado'
+    // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }
+    /* #swagger.requestBody = {
+        required: true,
+        content: { 'application/json': { schema: {
+            type: 'object',
+            properties: {
+                estado: { type: 'string', enum: ['activo', 'licencia', 'baja'], example: 'licencia' },
+                fecha_ingreso: { type: 'string', example: '2026-03-01' }
+            }
+        } } }
+    } */
+    // #swagger.responses[200] = { description: 'Empleado actualizado' }
+    // #swagger.responses[400] = { description: 'Datos inválidos' }
+    // #swagger.responses[404] = { description: 'Empleado no encontrado' }
+    return editar(req, res);
+}));
+
+router.delete('/:empleado_id/especialidades/:especialidad_id', validateRequest(quitarEspecialidadSchema), asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Empleados']
+    // #swagger.summary = 'Quita una especialidad a un empleado'
+    // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }
+    // #swagger.parameters['especialidad_id'] = { description: 'Id de la especialidad' }
+    // #swagger.responses[204] = { description: 'Especialidad quitada' }
+    // #swagger.responses[404] = { description: 'El empleado no existe o no tiene esa especialidad' }
+    return quitarEspecialidad(req, res);
 }));
 
 export default router;
