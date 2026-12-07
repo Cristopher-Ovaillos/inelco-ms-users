@@ -93,6 +93,143 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Lista los clientes con paginación y búsqueda",
+        "description": "",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Página, empieza en 0",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Cantidad por página, máximo 100",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Razón social, nombre o email",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activo",
+            "in": "query",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de clientes"
+          }
+        }
+      }
+    },
+    "/clientes/{cliente_id}": {
+      "get": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Devuelve un cliente",
+        "description": "",
+        "parameters": [
+          {
+            "name": "cliente_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del cliente"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cliente"
+          },
+          "404": {
+            "description": "No existe o quien pide no puede verlo"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Edita los datos del cliente (no los de su usuario)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "cliente_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del cliente"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cliente actualizado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Cliente no encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "razon_social": {
+                    "type": "string",
+                    "example": "Acme S.A."
+                  },
+                  "direccion": {
+                    "type": "string",
+                    "nullable": true,
+                    "example": "Av. Siempreviva 742"
+                  },
+                  "contacto_adicional": {
+                    "type": "string",
+                    "nullable": true,
+                    "example": "Mesa de compras"
+                  },
+                  "info_comercial": {
+                    "type": "string",
+                    "nullable": true,
+                    "example": "Contrato anual"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/empleados/": {

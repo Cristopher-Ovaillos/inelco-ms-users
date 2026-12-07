@@ -1,8 +1,8 @@
 ﻿import { randomBytes } from 'node:crypto';
 import { AppError } from '../../core/errors/AppError.ts';
-import { type CrearClienteDto } from './cliente.schema.ts';
+import { type CrearClienteDto, type ListarClientesQuery, type EditarClienteDto } from './cliente.schema.ts';
 import * as repository from './cliente.repository.ts';
-import { toClienteDto } from './cliente.mapper.ts';
+import { toClienteDto, toClienteDetalleDto } from './cliente.mapper.ts';
 
 //hasta ahora ya validamos los datos recibidos, necestiamos preparar el token y la fechad e vencimiento
 /**
@@ -27,4 +27,31 @@ export const crearCliente = async (dto: CrearClienteDto) => {
         }
         throw error;
     }
+};
+
+export const listarClientes = async (q: ListarClientesQuery) => {
+    const offset = q.page * q.limit;
+    const { filas, total } = await repository.listarClientes(q, offset);
+    const data = filas.map(toClienteDetalleDto);
+    return { data: data, page: q.page, limit: q.limit, total: total };
+};
+
+export const obtenerCliente = async (clienteId: string) => {
+    const cliente = await repository.buscarClientePorId(clienteId);
+    if (!cliente) {
+        throw new AppError('Cliente no encontrado', 404, true);
+    }
+    return toClienteDetalleDto(cliente);
+};
+
+export const editarCliente = async (clienteId: string, dto: EditarClienteDto) => {
+    const existia = await repository.actualizarCliente(clienteId, dto);
+    if (!existia) {
+        throw new AppError('Cliente no encontrado', 404, true);
+    }
+    const cliente = await repository.buscarClientePorId(clienteId);
+    if (!cliente) {
+        throw new AppError('Cliente no encontrado', 404, true);
+    }
+    return toClienteDetalleDto(cliente);
 };

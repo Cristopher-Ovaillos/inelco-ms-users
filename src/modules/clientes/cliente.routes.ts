@@ -1,8 +1,8 @@
 ﻿import { Router } from 'express';
 import { asyncHandler } from '../../core/utils/asyncHandler.ts';
 import { validateRequest } from '../../core/middlewares/validateRequest.ts';
-import { crearClienteSchema } from './cliente.schema.ts';
-import { crear } from './cliente.controller.ts';
+import { crearClienteSchema, listarClientesSchema, obtenerClienteSchema, editarClienteSchema } from './cliente.schema.ts';
+import { crear, listar, obtener, editar } from './cliente.controller.ts';
 
 const router = Router();
 
@@ -30,6 +30,48 @@ router.post('/', validateRequest(crearClienteSchema), asyncHandler(async (req, r
     // #swagger.responses[400] = { description: 'Datos inválidos' }
     // #swagger.responses[409] = { description: 'El email ya está registrado' }
     return crear(req, res);
+}));
+
+router.get('/', validateRequest(listarClientesSchema), asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Clientes']
+    // #swagger.summary = 'Lista los clientes con paginación y búsqueda'
+    // #swagger.parameters['page'] = { in: 'query', type: 'integer', description: 'Página, empieza en 0' }
+    // #swagger.parameters['limit'] = { in: 'query', type: 'integer', description: 'Cantidad por página, máximo 100' }
+    // #swagger.parameters['search'] = { in: 'query', type: 'string', description: 'Razón social, nombre o email' }
+    // #swagger.parameters['activo'] = { in: 'query', type: 'string', enum: ['true', 'false'] }
+    // #swagger.responses[200] = { description: 'Lista paginada de clientes' }
+    return listar(req, res);
+}));
+
+router.get('/:cliente_id', validateRequest(obtenerClienteSchema), asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Clientes']
+    // #swagger.summary = 'Devuelve un cliente'
+    // #swagger.parameters['cliente_id'] = { description: 'UUID del cliente' }
+    // #swagger.responses[200] = { description: 'Cliente' }
+    // #swagger.responses[404] = { description: 'No existe o quien pide no puede verlo' }
+    return obtener(req, res);
+}));
+
+router.put('/:cliente_id', validateRequest(editarClienteSchema), asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Clientes']
+    // #swagger.summary = 'Edita los datos del cliente (no los de su usuario)'
+    // #swagger.parameters['cliente_id'] = { description: 'UUID del cliente' }
+    /* #swagger.requestBody = {
+        required: true,
+        content: { 'application/json': { schema: {
+            type: 'object',
+            properties: {
+                razon_social: { type: 'string', example: 'Acme S.A.' },
+                direccion: { type: 'string', nullable: true, example: 'Av. Siempreviva 742' },
+                contacto_adicional: { type: 'string', nullable: true, example: 'Mesa de compras' },
+                info_comercial: { type: 'string', nullable: true, example: 'Contrato anual' }
+            }
+        } } }
+    } */
+    // #swagger.responses[200] = { description: 'Cliente actualizado' }
+    // #swagger.responses[400] = { description: 'Datos inválidos' }
+    // #swagger.responses[404] = { description: 'Cliente no encontrado' }
+    return editar(req, res);
 }));
 
 export default router;

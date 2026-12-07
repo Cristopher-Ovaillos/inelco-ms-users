@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { booleanoQuery, paginacionQuery } from '../../core/utils/query.ts';
 //esquema de validacion, definimos como debe verse lo que llega al crear un cliente
 //rechazamos lo que no cumpla, es simplemente para que no toque la bd
 
@@ -25,3 +26,35 @@ export const crearClienteSchema = z.object({
 // lo anterior definimos como debe ser lo que recibimos, pero esta info esta en el body de la peticion.
 //lo sacamos del esqumema.
 export type CrearClienteDto = z.infer<typeof crearClienteSchema>['body'];
+
+// el id del cliente viaja en la URL: si no es un UUID se corta con 400 antes de tocar la base
+const clienteIdParam = z.object({
+    cliente_id: z.uuid('El id del cliente debe ser un UUID'),
+});
+
+export const listarClientesSchema = z.object({
+    query: z.object({
+        ...paginacionQuery,
+        // busca en razon social, nombre o email
+        search: z.string().min(1).max(150).optional(),
+        activo: booleanoQuery.optional(),
+    }),
+});
+
+export const obtenerClienteSchema = z.object({
+    params: clienteIdParam,
+});
+
+export const editarClienteSchema = z.object({
+    params: clienteIdParam,
+    body: z.object({
+        razon_social: z.string().min(1, 'La razón social es obligatoria').max(150),
+        // null borra el dato
+        direccion: z.string().max(255).nullable(),
+        contacto_adicional: z.string().max(150).nullable(),
+        info_comercial: z.string().nullable(),
+    }),
+});
+
+export type ListarClientesQuery = z.infer<typeof listarClientesSchema>['query'];
+export type EditarClienteDto = z.infer<typeof editarClienteSchema>['body'];
