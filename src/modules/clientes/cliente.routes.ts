@@ -3,6 +3,7 @@ import { asyncHandler } from '../../core/utils/asyncHandler.ts';
 import { validateRequest } from '../../core/middlewares/validateRequest.ts';
 import { crearClienteSchema, listarClientesSchema, obtenerClienteSchema, editarClienteSchema } from './cliente.schema.ts';
 import { crear, listar, obtener, editar } from './cliente.controller.ts';
+import { requierePermiso } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
@@ -32,7 +33,9 @@ router.post('/', validateRequest(crearClienteSchema), asyncHandler(async (req, r
     return crear(req, res);
 }));
 
-router.get('/', validateRequest(listarClientesSchema), asyncHandler(async (req, res) => {
+// la lista de todos los clientes no es de ninguno: la ve solo quien los administra.
+// el guardia va primero porque express ejecuta de izquierda a derecha (ver identidad.ts)
+router.get('/', requierePermiso('GESTIONAR_CLIENTES'), validateRequest(listarClientesSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Clientes']
     // #swagger.summary = 'Lista los clientes con paginación y búsqueda'
     // #swagger.parameters['page'] = { in: 'query', type: 'integer', description: 'Página, empieza en 0' }

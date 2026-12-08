@@ -8,13 +8,15 @@ import {
     cambiarActivoSchema,
 } from './usuario.schema.ts';
 import { listar, obtener, editar, cambiarActivo } from './usuario.controller.ts';
+import { requierePermiso } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
 // las rutas fijas (por ejemplo /resumen) tienen que ir antes de /:usuario_id: si no,
 // express leeria "resumen" como si fuera un id
 
-router.get('/', validateRequest(listarUsuariosSchema), asyncHandler(async (req, res) => {
+// alcanza con uno de los dos permisos. que tipo de usuario ve cada uno se filtra en el controller
+router.get('/', requierePermiso('GESTIONAR_CLIENTES', 'GESTIONAR_EQUIPO'), validateRequest(listarUsuariosSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Usuarios']
     // #swagger.summary = 'Lista los usuarios con paginación y filtros. Cada permiso muestra solo los de su tipo'
     // #swagger.parameters['page'] = { in: 'query', type: 'integer', description: 'Página, empieza en 0' }

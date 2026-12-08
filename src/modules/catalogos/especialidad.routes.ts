@@ -3,10 +3,12 @@ import { asyncHandler } from '../../core/utils/asyncHandler.ts';
 import { validateRequest } from '../../core/middlewares/validateRequest.ts';
 import { crearEspecialidadSchema, editarEspecialidadSchema } from './catalogo.schema.ts';
 import { especialidades, crearEspecialidad, editarEspecialidad } from './catalogo.controller.ts';
+import { soloEmpleado } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
-router.get('/', asyncHandler(async (req, res) => {
+// catalogo interno: lo ve cualquier empleado, no los clientes
+router.get('/', soloEmpleado, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Catálogos']
     // #swagger.summary = 'Lista las especialidades de los técnicos'
     // #swagger.responses[200] = { description: 'Lista de especialidades' }

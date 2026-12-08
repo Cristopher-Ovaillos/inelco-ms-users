@@ -19,6 +19,7 @@ import {
     editar,
     quitarEspecialidad,
 } from './empleado.controller.ts';
+import { requierePermiso } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
@@ -90,7 +91,8 @@ router.post('/:empleado_id/especialidades', validateRequest(asignarEspecialidadS
     return asignarEspecialidad(req, res);
 }));
 
-router.get('/', validateRequest(listarEmpleadosSchema), asyncHandler(async (req, res) => {
+// el listado del equipo es para quien lo administra
+router.get('/', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(listarEmpleadosSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Lista los empleados con sus permisos y especialidades, con paginación y filtros'
     // #swagger.parameters['page'] = { in: 'query', type: 'integer', description: 'Página, empieza en 0' }
