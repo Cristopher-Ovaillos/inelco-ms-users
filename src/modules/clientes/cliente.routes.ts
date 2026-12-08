@@ -33,9 +33,9 @@ router.post('/', requierePermiso('GESTIONAR_CLIENTES'), validateRequest(crearCli
     return crear(req, res);
 }));
 
-// la lista de todos los clientes no es de ninguno: la ve solo quien los administra.
+// la lista de todos los clientes no es de ninguno: la ve quien los administra o ve todas las consultas.
 // el guardia va primero porque express ejecuta de izquierda a derecha (ver identidad.ts)
-router.get('/', requierePermiso('GESTIONAR_CLIENTES'), validateRequest(listarClientesSchema), asyncHandler(async (req, res) => {
+router.get('/', requierePermiso('GESTIONAR_CLIENTES', 'VER_TODAS_CONSULTAS'), validateRequest(listarClientesSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Clientes']
     // #swagger.summary = 'Lista los clientes con paginación y búsqueda'
     // #swagger.parameters['page'] = { in: 'query', type: 'integer', description: 'Página, empieza en 0' }
@@ -55,7 +55,8 @@ router.get('/:cliente_id', clientePropioOPermiso, validateRequest(obtenerCliente
     return obtener(req, res);
 }));
 
-router.put('/:cliente_id', clientePropioOPermiso, validateRequest(editarClienteSchema), asyncHandler(async (req, res) => {
+// los datos comerciales los cambia quien administra clientes. la persona edita los suyos en /usuarios
+router.put('/:cliente_id', requierePermiso('GESTIONAR_CLIENTES'), validateRequest(editarClienteSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Clientes']
     // #swagger.summary = 'Edita los datos del cliente (no los de su usuario)'
     // #swagger.parameters['cliente_id'] = { description: 'UUID del cliente' }

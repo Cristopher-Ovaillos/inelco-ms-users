@@ -106,7 +106,7 @@ export const soloEmpleado = (req: Request, _res: Response, next: NextFunction): 
     next();
 };
 
-// el permiso no alcanza para una ficha: un cliente no tiene permisos y tiene que ver la suya.
+// la ficha de un cliente la ve el propio cliente y quien la necesita para trabajar.
 // responde 404 y no 403 para no confirmar que la ficha de otro existe
 export const clientePropioOPermiso = (req: Request, _res: Response, next: NextFunction): void => {
     const identidad = identidadDe(req);
@@ -117,7 +117,7 @@ export const clientePropioOPermiso = (req: Request, _res: Response, next: NextFu
         next();
         return;
     }
-    if (tiene(identidad, 'GESTIONAR_CLIENTES')) {
+    if (tiene(identidad, 'GESTIONAR_CLIENTES', 'VER_CONSULTAS', 'ATENDER_COMERCIAL', 'VER_TODAS_CONSULTAS')) {
         next();
         return;
     }

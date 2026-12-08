@@ -92,8 +92,8 @@ router.post('/:empleado_id/especialidades', requierePermiso('GESTIONAR_EQUIPO'),
     return asignarEspecialidad(req, res);
 }));
 
-// el listado del equipo es para quien lo administra
-router.get('/', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(listarEmpleadosSchema), asyncHandler(async (req, res) => {
+// ademas de quien administra el equipo, quien reparte consultas necesita ver a quien darselas
+router.get('/', requierePermiso('GESTIONAR_EQUIPO', 'REASIGNAR_CONSULTAS', 'VER_TODAS_CONSULTAS'), validateRequest(listarEmpleadosSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Lista los empleados con sus permisos y especialidades, con paginación y filtros'
     // #swagger.parameters['page'] = { in: 'query', type: 'integer', description: 'Página, empieza en 0' }
