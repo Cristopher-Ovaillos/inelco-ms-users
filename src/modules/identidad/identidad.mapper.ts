@@ -11,6 +11,7 @@ export interface IdentidadDto {
     cliente_id: string | null;
     empleado_id: string | null;
     permisos: string[];
+    especialidades: number[];
 }
 
 export const toIdentidadDto = (fila: IdentidadRow): IdentidadDto => {
@@ -23,5 +24,6 @@ export const toIdentidadDto = (fila: IdentidadRow): IdentidadDto => {
         cliente_id: fila.cliente_id,
         empleado_id: fila.empleado_id,
         permisos: fila.permisos,
+        especialidades: fila.especialidades,
     };
 };
