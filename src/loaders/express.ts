@@ -32,6 +32,8 @@ export  const expressLoader = ({app}: {app: Application}) : void =>{
         standardHeaders: true, // devuelve info de limitacion en headers
         legacyHeaders: false, // desactiva los headers X-RateLimit-* antiguos
         message: {status: 429, message: 'Demasiadas peticiones, por favor intente mas tarde.'},
+        // el gateway consulta la identidad desde una sola IP en cada pedido: contarlo lo bloquearia
+        skip: (req) => req.path.startsWith('/internal/'),
     });
 
     app.use(config.api.prefix, limiter);
