@@ -1,4 +1,5 @@
 import {Router} from 'express';
+import { leerIdentidad } from './core/middlewares/identidad.ts';
 import pingRoutes from './modules/ping/ping.routes.ts';
 import clienteRoutes from './modules/clientes/cliente.routes.ts';
 import empleadoRoutes from './modules/empleados/empleado.routes.ts';
@@ -9,6 +10,9 @@ import estadoEmpleoRoutes from './modules/catalogos/estadoEmpleo.routes.ts';
 import identidadRoutes from './modules/identidad/identidad.routes.ts';
 
 const router = Router();
+
+// deja la identidad de quien pide en req.identidad para los guardias y los services
+router.use(leerIdentidad);
 
 // registrar los modulos aca, swagger documenta lo que se monte en este archivo
 router.use('/ping', pingRoutes);
