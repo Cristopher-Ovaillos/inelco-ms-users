@@ -7,7 +7,7 @@ import { requierePermiso, clientePropioOPermiso } from '../../core/middlewares/i
 
 const router = Router();
 
-router.post('/', validateRequest(crearClienteSchema), asyncHandler(async (req, res) => {
+router.post('/', requierePermiso('GESTIONAR_CLIENTES'), validateRequest(crearClienteSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Clientes']
     // #swagger.summary = 'Crea un cliente con su usuario y su token de invitación'
     /* #swagger.requestBody = {

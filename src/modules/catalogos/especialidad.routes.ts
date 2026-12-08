@@ -3,7 +3,7 @@ import { asyncHandler } from '../../core/utils/asyncHandler.ts';
 import { validateRequest } from '../../core/middlewares/validateRequest.ts';
 import { crearEspecialidadSchema, editarEspecialidadSchema } from './catalogo.schema.ts';
 import { especialidades, crearEspecialidad, editarEspecialidad } from './catalogo.controller.ts';
-import { soloEmpleado } from '../../core/middlewares/identidad.ts';
+import { soloEmpleado, requierePermiso } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
@@ -15,7 +15,7 @@ router.get('/', soloEmpleado, asyncHandler(async (req, res) => {
     return especialidades(req, res);
 }));
 
-router.post('/', validateRequest(crearEspecialidadSchema), asyncHandler(async (req, res) => {
+router.post('/', requierePermiso('GESTIONAR_CATALOGOS'), validateRequest(crearEspecialidadSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Catálogos']
     // #swagger.summary = 'Crea una especialidad'
     /* #swagger.requestBody = {
@@ -34,7 +34,7 @@ router.post('/', validateRequest(crearEspecialidadSchema), asyncHandler(async (r
     return crearEspecialidad(req, res);
 }));
 
-router.put('/:especialidad_id', validateRequest(editarEspecialidadSchema), asyncHandler(async (req, res) => {
+router.put('/:especialidad_id', requierePermiso('GESTIONAR_CATALOGOS'), validateRequest(editarEspecialidadSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Catálogos']
     // #swagger.summary = 'Edita el nombre y la descripción de una especialidad'
     // #swagger.parameters['especialidad_id'] = { description: 'Id de la especialidad' }

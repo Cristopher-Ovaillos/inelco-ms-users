@@ -29,7 +29,8 @@ const router = Router();
 // los comentarios #swagger los lee swagger-autogen al correr `npm run swagger` (inciso d de la
 // consigna) y tienen que ir dentro del handler: en el controller no los lee.
 
-router.post('/', validateRequest(crearEmpleadoSchema), asyncHandler(async (req, res) => {
+// altas, cambios y bajas del equipo: un tecnico no puede darse permisos ni especialidades
+router.post('/', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(crearEmpleadoSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Registra un empleado con su estado de empleo y su token de invitación'
     /* #swagger.requestBody = {
@@ -53,7 +54,7 @@ router.post('/', validateRequest(crearEmpleadoSchema), asyncHandler(async (req, 
     return crear(req, res);
 }));
 
-router.post('/:empleado_id/permisos', validateRequest(asignarPermisosSchema), asyncHandler(async (req, res) => {
+router.post('/:empleado_id/permisos', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(asignarPermisosSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Asigna la colección de permisos directos a un empleado (reemplaza los anteriores)'
     // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }
@@ -73,7 +74,7 @@ router.post('/:empleado_id/permisos', validateRequest(asignarPermisosSchema), as
     return asignarPermisos(req, res);
 }));
 
-router.post('/:empleado_id/especialidades', validateRequest(asignarEspecialidadSchema), asyncHandler(async (req, res) => {
+router.post('/:empleado_id/especialidades', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(asignarEspecialidadSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Agrega una especialidad al empleado (se usa para distribuir las consultas)'
     // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }
@@ -114,7 +115,7 @@ router.get('/:empleado_id', empleadoPropioOPermiso, validateRequest(obtenerEmple
     return obtener(req, res);
 }));
 
-router.put('/:empleado_id', validateRequest(editarEmpleadoSchema), asyncHandler(async (req, res) => {
+router.put('/:empleado_id', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(editarEmpleadoSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Cambia el estado de empleo y la fecha de ingreso de un empleado'
     // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }
@@ -134,7 +135,7 @@ router.put('/:empleado_id', validateRequest(editarEmpleadoSchema), asyncHandler(
     return editar(req, res);
 }));
 
-router.delete('/:empleado_id/especialidades/:especialidad_id', validateRequest(quitarEspecialidadSchema), asyncHandler(async (req, res) => {
+router.delete('/:empleado_id/especialidades/:especialidad_id', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(quitarEspecialidadSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Quita una especialidad a un empleado'
     // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }
