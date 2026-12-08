@@ -3,7 +3,7 @@ import { asyncHandler } from '../../core/utils/asyncHandler.ts';
 import { validateRequest } from '../../core/middlewares/validateRequest.ts';
 import { crearClienteSchema, listarClientesSchema, obtenerClienteSchema, editarClienteSchema } from './cliente.schema.ts';
 import { crear, listar, obtener, editar } from './cliente.controller.ts';
-import { requierePermiso } from '../../core/middlewares/identidad.ts';
+import { requierePermiso, clientePropioOPermiso } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
@@ -46,7 +46,7 @@ router.get('/', requierePermiso('GESTIONAR_CLIENTES'), validateRequest(listarCli
     return listar(req, res);
 }));
 
-router.get('/:cliente_id', validateRequest(obtenerClienteSchema), asyncHandler(async (req, res) => {
+router.get('/:cliente_id', clientePropioOPermiso, validateRequest(obtenerClienteSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Clientes']
     // #swagger.summary = 'Devuelve un cliente'
     // #swagger.parameters['cliente_id'] = { description: 'UUID del cliente' }
@@ -55,7 +55,7 @@ router.get('/:cliente_id', validateRequest(obtenerClienteSchema), asyncHandler(a
     return obtener(req, res);
 }));
 
-router.put('/:cliente_id', validateRequest(editarClienteSchema), asyncHandler(async (req, res) => {
+router.put('/:cliente_id', clientePropioOPermiso, validateRequest(editarClienteSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Clientes']
     // #swagger.summary = 'Edita los datos del cliente (no los de su usuario)'
     // #swagger.parameters['cliente_id'] = { description: 'UUID del cliente' }

@@ -28,16 +28,16 @@ export const listar = async (req: Request, res: Response) => {
 };
 
 export const obtener = async (req: Request, res: Response) => {
-    const usuario = await service.obtenerUsuario(req.params.usuario_id as string);
+    const usuario = await service.obtenerUsuario(req.params.usuario_id as string, identidadDe(req));
     sendSuccess(res, usuario);
 };
 
 export const editar = async (req: Request, res: Response) => {
-    const usuario = await service.editarUsuario(req.params.usuario_id as string, req.body);
+    const usuario = await service.editarUsuario(req.params.usuario_id as string, req.body, identidadDe(req));
     sendSuccess(res, usuario, 200, 'Usuario actualizado');
 };
 
 export const cambiarActivo = async (req: Request, res: Response) => {
-    const usuario = await service.cambiarActivo(req.params.usuario_id as string, req.body.activo);
+    const usuario = await service.cambiarActivo(req.params.usuario_id as string, req.body.activo, identidadDe(req));
     sendSuccess(res, usuario, 200, 'Estado de la cuenta actualizado');
 };

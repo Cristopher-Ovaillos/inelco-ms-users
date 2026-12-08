@@ -105,3 +105,37 @@ export const soloEmpleado = (req: Request, _res: Response, next: NextFunction): 
     }
     next();
 };
+
+// el permiso no alcanza para una ficha: un cliente no tiene permisos y tiene que ver la suya.
+// responde 404 y no 403 para no confirmar que la ficha de otro existe
+export const clientePropioOPermiso = (req: Request, _res: Response, next: NextFunction): void => {
+    const identidad = identidadDe(req);
+    // en la ruta /:cliente_id express deja ese tramo de la direccion en req.params.cliente_id
+    const idPedido = req.params.cliente_id;
+
+    if (idPedido === identidad.clienteId) {
+        next();
+        return;
+    }
+    if (tiene(identidad, 'GESTIONAR_CLIENTES')) {
+        next();
+        return;
+    }
+    throw new AppError('Cliente no encontrado', 404, true);
+};
+
+// la misma regla para la ficha de un empleado
+export const empleadoPropioOPermiso = (req: Request, _res: Response, next: NextFunction): void => {
+    const identidad = identidadDe(req);
+    const idPedido = req.params.empleado_id;
+
+    if (idPedido === identidad.empleadoId) {
+        next();
+        return;
+    }
+    if (tiene(identidad, 'GESTIONAR_EQUIPO')) {
+        next();
+        return;
+    }
+    throw new AppError('Empleado no encontrado', 404, true);
+};

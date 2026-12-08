@@ -19,7 +19,7 @@ import {
     editar,
     quitarEspecialidad,
 } from './empleado.controller.ts';
-import { requierePermiso } from '../../core/middlewares/identidad.ts';
+import { requierePermiso, empleadoPropioOPermiso } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
@@ -105,7 +105,7 @@ router.get('/', requierePermiso('GESTIONAR_EQUIPO'), validateRequest(listarEmple
     return listar(req, res);
 }));
 
-router.get('/:empleado_id', validateRequest(obtenerEmpleadoSchema), asyncHandler(async (req, res) => {
+router.get('/:empleado_id', empleadoPropioOPermiso, validateRequest(obtenerEmpleadoSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Empleados']
     // #swagger.summary = 'Devuelve un empleado. Cada uno ve el suyo; GESTIONAR_EQUIPO ve todos'
     // #swagger.parameters['empleado_id'] = { description: 'UUID del empleado' }

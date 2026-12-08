@@ -8,7 +8,7 @@ import {
     cambiarActivoSchema,
 } from './usuario.schema.ts';
 import { listar, obtener, editar, cambiarActivo } from './usuario.controller.ts';
-import { requierePermiso } from '../../core/middlewares/identidad.ts';
+import { requierePermiso, autenticado } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
@@ -28,7 +28,8 @@ router.get('/', requierePermiso('GESTIONAR_CLIENTES', 'GESTIONAR_EQUIPO'), valid
     return listar(req, res);
 }));
 
-router.get('/:usuario_id', validateRequest(obtenerUsuarioSchema), asyncHandler(async (req, res) => {
+// aca solo se pide sesion: a quien se puede ver lo decide comprobarAcceso en el service
+router.get('/:usuario_id', autenticado, validateRequest(obtenerUsuarioSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Usuarios']
     // #swagger.summary = 'Devuelve un usuario. Cada uno ve el suyo; GESTIONAR_CLIENTES o GESTIONAR_EQUIPO ven los de su tipo'
     // #swagger.parameters['usuario_id'] = { description: 'UUID del usuario' }
@@ -37,7 +38,7 @@ router.get('/:usuario_id', validateRequest(obtenerUsuarioSchema), asyncHandler(a
     return obtener(req, res);
 }));
 
-router.put('/:usuario_id', validateRequest(editarUsuarioSchema), asyncHandler(async (req, res) => {
+router.put('/:usuario_id', autenticado, validateRequest(editarUsuarioSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Usuarios']
     // #swagger.summary = 'Edita el nombre y el teléfono de un usuario. Cada uno edita el suyo; GESTIONAR_CLIENTES o GESTIONAR_EQUIPO los de su tipo'
     // #swagger.parameters['usuario_id'] = { description: 'UUID del usuario' }
@@ -57,7 +58,8 @@ router.put('/:usuario_id', validateRequest(editarUsuarioSchema), asyncHandler(as
     return editar(req, res);
 }));
 
-router.patch('/:usuario_id', validateRequest(cambiarActivoSchema), asyncHandler(async (req, res) => {
+// activar o desactivar es de quien administra, aunque la cuenta sea la propia
+router.patch('/:usuario_id', requierePermiso('GESTIONAR_CLIENTES', 'GESTIONAR_EQUIPO'), validateRequest(cambiarActivoSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Usuarios']
     // #swagger.summary = 'Activa o desactiva una cuenta. Lo hace quien administra ese tipo de usuario'
     // #swagger.parameters['usuario_id'] = { description: 'UUID del usuario' }
