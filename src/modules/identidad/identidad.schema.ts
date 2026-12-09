@@ -7,3 +7,10 @@ export const obtenerIdentidadSchema = z.object({
         sub: z.string().min(1, 'Falta la identidad').max(100),
     }),
 });
+
+export const unirIdentidadSchema = z.object({
+    params: obtenerIdentidadSchema.shape.params,
+    body: z.object({
+        email: z.email('El correo no es válido'),
+    }),
+});

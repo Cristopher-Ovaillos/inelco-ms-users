@@ -12,3 +12,9 @@ export const obtenerIdentidadPorSub = async (sub: string) => {
     }
     return toIdentidadDto(fila);
 };
+
+// si no habia a quien unir, la busqueda de abajo responde 404
+export const unirIdentidad = async (sub: string, email: string) => {
+    await repository.unirPorEmail(sub, email);
+    return obtenerIdentidadPorSub(sub);
+};

@@ -7,3 +7,8 @@ export const obtenerPorSub = async (req: Request, res: Response) => {
     const identidad = await service.obtenerIdentidadPorSub(req.params.sub as string);
     sendSuccess(res, identidad);
 };
+
+export const unir = async (req: Request, res: Response) => {
+    const identidad = await service.unirIdentidad(req.params.sub as string, req.body.email);
+    sendSuccess(res, identidad);
+};

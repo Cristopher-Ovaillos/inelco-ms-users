@@ -35,3 +35,13 @@ export const buscarIdentidadPorSub = (sub: string) => {
         [sub]
     );
 };
+
+// une la cuenta de Auth0 con el usuario de ese correo. los usuarios nacen inactivos, asi que aca se activan.
+// solo si nunca se unio: una cuenta ya unida no cambia de dueño ni se reactiva sola
+export const unirPorEmail = (sub: string, email: string) => {
+    return db.none(
+        `UPDATE usuarios SET external_identity_id = $1, activo = TRUE
+         WHERE LOWER(email) = LOWER($2) AND external_identity_id IS NULL`,
+        [sub, email]
+    );
+};
