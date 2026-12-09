@@ -198,3 +198,18 @@ export const quitarEspecialidad = async (empleadoId: string, especialidadId: num
     );
     return borrada !== null;
 };
+
+// solo lo necesario para mostrar quien atiende: sin correo, telefono ni permisos
+export interface NombreEmpleadoRow {
+    id: string;
+    usuario_id: string;
+    nombre_completo: string;
+}
+
+export const listarNombres = () =>
+    db.any<NombreEmpleadoRow>(
+        `SELECT e.id, e.usuario_id, u.nombre_completo
+         FROM empleados e
+         JOIN usuarios u ON u.id = e.usuario_id
+         ORDER BY u.nombre_completo`
+    );

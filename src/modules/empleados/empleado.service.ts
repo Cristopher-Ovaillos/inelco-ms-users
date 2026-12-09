@@ -8,6 +8,7 @@ import {
 } from './empleado.schema.ts';
 import * as repository from './empleado.repository.ts';
 import { toEmpleadoDto, toEmpleadoDetalleDto } from './empleado.mapper.ts';
+import { type Identidad } from '../../core/middlewares/identidad.ts';
 
 const DIAS_VALIDEZ_INVITACION = 7;
 
@@ -33,7 +34,10 @@ export const crearEmpleado = async (dto: CrearEmpleadoDto) => {
     }
 };
 
-export const asignarPermisos = async (empleadoId: string, codigosPedidos: string[]) => {
+export const asignarPermisos = async (empleadoId: string, codigosPedidos: string[], identidad: Identidad) => {
+    if (empleadoId === identidad.empleadoId) {
+        throw new AppError('No podés modificar tus propios permisos', 403, true);
+    }
     // regla: el empleado tiene que existir (404 = recurso de la URL no encontrado)
     if (!(await repository.existeEmpleado(empleadoId))) {
         throw new AppError('Empleado no encontrado', 404, true);
@@ -117,4 +121,9 @@ export const quitarEspecialidad = async (empleadoId: string, especialidadId: num
     if (!seQuito) {
         throw new AppError('El empleado no existe o no tiene esa especialidad', 404, true);
     }
+};
+
+// la fila ya tiene la forma de la respuesta, no necesita mapper
+export const listarNombres = () => {
+    return repository.listarNombres();
 };

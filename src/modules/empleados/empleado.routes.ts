@@ -18,8 +18,9 @@ import {
     obtener,
     editar,
     quitarEspecialidad,
+    nombres,
 } from './empleado.controller.ts';
-import { requierePermiso, empleadoPropioOPermiso } from '../../core/middlewares/identidad.ts';
+import { autenticado, requierePermiso, empleadoPropioOPermiso } from '../../core/middlewares/identidad.ts';
 
 const router = Router();
 
@@ -104,6 +105,15 @@ router.get('/', requierePermiso('GESTIONAR_EQUIPO', 'REASIGNAR_CONSULTAS', 'VER_
     // #swagger.parameters['permiso'] = { in: 'query', type: 'string', description: 'Código del permiso, por ejemplo VER_CONSULTAS' }
     // #swagger.responses[200] = { description: 'Lista paginada de empleados' }
     return listar(req, res);
+}));
+
+// el cliente ve quien lo atiende, en la consulta y en el chat.
+// va antes de /:empleado_id para que "nombres" no se lea como un id
+router.get('/nombres', autenticado, asyncHandler(async (req, res) => {
+    // #swagger.tags = ['Empleados']
+    // #swagger.summary = 'Nombre de cada empleado, para mostrar quien atiende'
+    // #swagger.responses[200] = { description: 'Lista de id, usuario_id y nombre_completo' }
+    return nombres(req, res);
 }));
 
 router.get('/:empleado_id', empleadoPropioOPermiso, validateRequest(obtenerEmpleadoSchema), asyncHandler(async (req, res) => {

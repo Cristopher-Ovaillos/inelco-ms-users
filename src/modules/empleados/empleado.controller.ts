@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express';
 import { sendSuccess, sendPaginated } from '../../core/utils/responseHandler.ts';
 import { type ListarEmpleadosQuery } from './empleado.schema.ts';
 import * as service from './empleado.service.ts';
+import { identidadDe } from '../../core/middlewares/identidad.ts';
 
 // el controller solo traduce HTTP: toma los datos del pedido, llama al service y responde.
 // req.body y req.params ya llegan validados, porque pasaron antes por validateRequest.
@@ -13,7 +14,7 @@ export const crear = async (req: Request, res: Response) => {
 };
 
 export const asignarPermisos = async (req: Request, res: Response) => {
-    const resultado = await service.asignarPermisos(req.params.empleado_id as string, req.body.permisos);
+    const resultado = await service.asignarPermisos(req.params.empleado_id as string, req.body.permisos, identidadDe(req));
     sendSuccess(res, resultado, 200, 'Permisos asignados');
 };
 
@@ -43,4 +44,9 @@ export const quitarEspecialidad = async (req: Request, res: Response) => {
     const especialidadId = req.params.especialidad_id as unknown as number;
     await service.quitarEspecialidad(req.params.empleado_id as string, especialidadId);
     res.status(204).send();
+};
+
+export const nombres = async (_req: Request, res: Response) => {
+    const empleados = await service.listarNombres();
+    sendSuccess(res, empleados);
 };
